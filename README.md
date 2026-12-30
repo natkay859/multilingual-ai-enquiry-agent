@@ -1,0 +1,50 @@
+# UK school enquiries in multiple languages
+
+Global School Pathways · n8n · Gemini · Prototype for internal use
+
+A parent might describe their budget in Chinese, omit the entry year and ask about boarding anywhere in the UK. This assistant gives a consultant an English brief, a suggested next step and a draft in the parent's language with an English translation. The consultant decides what to send.
+
+## Workflow
+
+```mermaid
+flowchart TD
+  A["Private chat"] --> B["GSP enquiry agent"]
+  C["Gemini 2.5 Flash"] --- B
+  B <-->|Service lookup| D["Demo service guide"]
+  B --> E["English brief and bilingual draft"]
+  E --> F["Consultant reviews in chat"]
+```
+
+**Example** · A parent writes “¿Podéis ayudarme a buscar un colegio en Inglaterra?” The assistant records England, leaves the budget unknown and asks in Spanish about age and day or boarding preference. [Read the test notes](tests.md) for the Chinese and UK-wide examples.
+
+## My contribution
+
+I identified the business need through Global School Pathways, set up the n8n Cloud workspace and started a blank workflow. I specified UK-wide coverage. I used ChatGPT to configure the nodes, write the instructions, run fictional tests and refine the answer to admissions questions.
+
+## How the workflow was built
+
+1. A private Chat Trigger passes a single message to the agent. Each enquiry stands alone, so include all facts in one message.
+2. The AI Agent uses the system message in its Options to separate internal notes from the parent draft and mark missing information unknown.
+3. Gemini 2.5 Flash generates the response at temperature 0.2. The model receives the input before any omissions in its response.
+4. GSP_Service_Guide is a JavaScript tool returning a short, fixed demo catalogue. The agent can call it to suggest a next step. Check the execution log to see whether it ran. It has no access to current prices or school places.
+5. The result stays in the editor chat for review. No email, WeChat, website connection, customer database or automated approval step is included.
+
+## Try the demo
+
+Import workflow.json into a blank n8n workflow. Open Gemini Chat Model and select your own supported credential or available gateway credits. Check usage costs before running. Keep the trigger private. Open chat and paste a fictional enquiry from tests.md. Review the agent output and tool log. Model responses can vary.
+
+## Technical skills demonstrated
+
+- Connecting a chat trigger, language model and JavaScript lookup tool in n8n
+- Designing multilingual prompts that distinguish supplied facts from missing information
+- Testing responses against fictional enquiries and revising ambiguous admissions wording
+
+## Next improvements
+
+1. Repeat all tests against the revised instructions, including Traditional Chinese examples.
+2. Validate the extracted fields against a fixed schema before saving enquiries.
+3. Connect a reviewed service catalogue and add a separate approval step before any outbound integration.
+
+## Before real use
+
+Use fictional data only. Confirm current services, review provider data handling and execution retention, and separate internal notes from any outbound channel. Require human review before sending. The assistant does not search a school database or decide admissions. Never commit credentials, execution logs or customer data.
