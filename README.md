@@ -4,6 +4,12 @@ Global School Pathways · n8n · Gemini · Prototype for internal use
 
 A parent might describe their budget in Chinese, omit the entry year and ask about boarding anywhere in the UK. This assistant gives a consultant an English brief, a suggested next step and a draft in the parent's language with an English translation. The consultant decides what to send.
 
+## [Try the interactive demo ↗](https://natkay859.github.io/multilingual-ai-enquiry-agent/)
+
+Select a sample or type a fictional enquiry. Instant mode uses rules and templates. For a generated reply, expand **Try an on-device AI draft**. This loads a separate Qwen model via WebLLM on compatible WebGPU devices. The first download is several hundred MB. The field extraction remains rule-based.
+
+The public demo runs in the browser and does not call the private n8n or Gemini account. To test the original agent, import the workflow using the instructions below. No real family information, please.
+
 ## Explore three recorded runs
 
 Choose a fictional enquiry to see what the agent returned. These are excerpts from private n8n tests. Opening an example does not call a model.
