@@ -26,7 +26,7 @@ const area=[['Northern Ireland',/Northern Ireland|北爱尔兰|Irlanda del Norte
 const boarding=has(/boarding|寄宿|internado/i),day=has(/day school|走读|externo/i),type=boarding&&day?'Both mentioned':boarding?'Boarding':day?'Day':null
 let money=match(/(?:£|GBP)\s*([\d,.]+k?)/i)||match(/([\d,.]+k?)\s*(?:GBP|英镑|pounds|libras)/i)
 const wan=match(/([一二两三四五六七八九]|\d+(?:\.\d+)?)万英镑/)
-if(wan)money=String((Number(wan)||'零一二三四五六七八九'.indexOf(wan.replace('两','二')))*10000)
+if(money)money=money.replace(/[.,]+$/,'');if(wan)money=String((Number(wan)||'零一二三四五六七八九'.indexOf(wan.replace('两','二')))*10000)
 const year=match(/(?:entry(?: in)? |start(?: in)? |in |for |en |^)(20[2-9]\d)(?![\d,])/i)||match(/(20[2-9]\d)年/)
 for(const [k,v] of Object.entries({'Language hint':['English / default','Chinese','Spanish'][l],Destination:area,Age:age,'School type':type,'GBP amount':money?'£'+(/^\d+$/.test(money)?Number(money).toLocaleString('en-GB'):money):null,'Possible entry year':year})){let d=document.createElement('div');for(let [tag,val] of [['dt',k],['dd',v||'Unconfirmed']]){let x=document.createElement(tag);x.textContent=val;d.append(x)}el('fields').append(d)}
 let lines=[['Thank you for your UK school enquiry.','感谢您咨询英国学校。','Gracias por su consulta sobre colegios del Reino Unido.']]
