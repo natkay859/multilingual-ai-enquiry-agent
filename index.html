@@ -1,0 +1,64 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Enquiry studio · Global School Pathways</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#143d39;font:16px/1.55 system-ui}main{width:min(1080px,92%);margin:auto}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding:22px 0;border-bottom:1px solid #c7d4ca}a{color:inherit}b{font-weight:650}h1,h2{font:normal clamp(36px,5vw,60px)/1.12 Georgia;margin:12px 0}h2{font-size:28px}p{margin:10px 0 18px}small,footer{font-size:13px}label,.tag{font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase}section{margin:36px 0 24px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}article{min-width:0;background:white;border:1px solid #dce1d8;padding:clamp(16px,3vw,30px);border-radius:18px}article+article{background:#113f3c;color:#fff}textarea,button{font:inherit;border:1px solid #b7cac1;border-radius:10px;color:inherit;background:white}textarea{width:100%;resize:vertical;padding:14px;margin:15px 0 6px;min-height:145px}button{cursor:pointer;padding:8px 13px;font-size:14px}button:hover{background:#e2f0e6;color:#143d39}button:disabled{opacity:.65;cursor:wait}.primary{background:#174e48;color:white;width:100%;font-weight:600;padding:13px;margin:16px 0}.samples{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}dl{display:grid;grid-template-columns:1fr 1fr;gap:10px}dl div{padding:9px 0;border-bottom:1px solid #47716a}dt,.mint{color:#bde3cf;font-size:13px}dd{margin:2px 0;overflow-wrap:anywhere}#draft,#translation{white-space:pre-wrap;overflow-wrap:anywhere}footer{padding:25px 0}summary{cursor:pointer}details{margin-top:12px;border-top:1px solid #dce1d8;padding-top:14px}#status{display:block;margin-top:8px} @media(max-width:740px){.grid{grid-template-columns:1fr}section{margin-top:22px}}
+</style>
+<main><header><b>✳ &nbsp; Global School Pathways</b><a href="https://github.com/natkay859/multilingual-ai-enquiry-agent">View project ↗</a></header>
+<section><span class=tag>UK school admissions · Portfolio demo</span><h1>From enquiry to first reply</h1><p>Try a fictional parent message. Review the details and draft before a consultant responds.</p></section>
+<div class=grid><article><label for=q>01 &nbsp; Parent enquiry</label><div class=samples id=samples></div>
+<textarea id=q maxlength=800 placeholder="Type a fictional enquiry about UK schools…"></textarea>
+<small>Use fictional details only. Leave out names and contact information.</small>
+<button id=run class=primary>Analyse enquiry →</button>
+<small>Instant mode uses local rules for English, Simplified Chinese and Spanish. It can miss details. Nothing is sent to a school.</small>
+<div id=extra></div></article>
+<article aria-live=polite><span class="tag mint">02 &nbsp; Consultant review</span><h2 id=heading>Enquiry details</h2><dl id=fields></dl><div class="tag mint" id=mode>Draft reply</div><p id=draft></p><div class=mint id=translation></div></article></div>
+<footer><span>Independent browser demo · Separate from the private n8n workflow</span><a href="https://github.com/natkay859/multilingual-ai-enquiry-agent/blob/main/tests.md">See n8n test notes ↗</a></footer></main>
+<script>
+const el=id=>document.getElementById(id),q=el('q'),examples={'中文':'我们想为12岁的孩子找英国寄宿学校，每年预算四万英镑。你们能帮忙吗？','English':'Can you guarantee admission to a day school in Wales for my 14-year-old? Our annual budget is £25,000.','Español':'¿Podéis ayudarme a buscar un colegio en Inglaterra?'}
+for(const [k,v] of Object.entries(examples)){let b=document.createElement('button');b.textContent=k;b.onclick=()=>{q.value=v;analyse()};el('samples').append(b)}
+let version=0
+function analyse(){
+version++;const s=q.value.trim(),match=r=>s.match(r)?.[1],has=r=>r.test(s)
+el('fields').replaceChildren();el('translation').textContent='';el('mode').textContent='Template draft · review required'
+if(!s){el('draft').textContent='Enter a fictional enquiry first.';return}
+const l=has(/[\u4e00-\u9fff]/)?1:has(/¿|colegio|escuela|años|internado|presupuesto|inglaterra|reino unido/i)?2:0
+const age=match(/\b(\d{1,2})[ -]*(?:years?[- ]old|yr[s]?\b|años)/i)||match(/(\d{1,2})\s*岁/)||match(/\bage[ d]*([0-9]{1,2})\b/i)
+const area=[['Northern Ireland',/Northern Ireland|北爱尔兰|Irlanda del Norte/i],['Scotland',/scot(?:land|tish)|苏格兰|Escocia/i],['Wales',/\bWales\b|Welsh|威尔士|Gales/i],['England',/England|英格兰|Inglaterra/i],['London',/London|伦敦|Londres/i]].filter(x=>has(x[1])).map(x=>x[0]).join(', ')||(has(/\bUK\b|United Kingdom|英国|Reino Unido/i)?'UK':null)
+const boarding=has(/boarding|寄宿|internado/i),day=has(/day school|走读|externo/i),type=boarding&&day?'Both mentioned':boarding?'Boarding':day?'Day':null
+let money=match(/(?:£|GBP)\s*([\d,.]+k?)/i)||match(/([\d,.]+k?)\s*(?:GBP|英镑|pounds|libras)/i)
+const wan=match(/([一二两三四五六七八九]|\d+(?:\.\d+)?)万英镑/)
+if(wan)money=String((Number(wan)||'零一二三四五六七八九'.indexOf(wan.replace('两','二')))*10000)
+const year=match(/(?:entry(?: in)? |start(?: in)? |in |for |en |^)(20[2-9]\d)(?![\d,])/i)||match(/(20[2-9]\d)年/)
+for(const [k,v] of Object.entries({'Language hint':['English / default','Chinese','Spanish'][l],Destination:area,Age:age,'School type':type,'GBP amount':money?'£'+(/^\d+$/.test(money)?Number(money).toLocaleString('en-GB'):money):null,'Possible entry year':year})){let d=document.createElement('div');for(let [tag,val] of [['dt',k],['dd',v||'Unconfirmed']]){let x=document.createElement(tag);x.textContent=val;d.append(x)}el('fields').append(d)}
+let lines=[['Thank you for your UK school enquiry.','感谢您咨询英国学校。','Gracias por su consulta sobre colegios del Reino Unido.']]
+if(has(/guarantee|保证|garant/i))lines.push(['Only the school decides admission. We cannot guarantee a place.','录取由学校决定，我们无法保证录取。','Solo el colegio decide la admisión. No podemos garantizar una plaza.'])
+if(has(/fees?|学费|precio/i))lines.push(['Please check the school’s current fee schedule.','请查看学校最新的收费标准。','Consulte las tarifas actuales del colegio.'])
+let questions=[]
+if(!age)questions.push(['How old is your child?','孩子几岁了？','¿Qué edad tiene su hijo o hija?'])
+if(!type)questions.push(['Would you prefer day or boarding?','您希望走读还是寄宿？','¿Prefiere un colegio de día o un internado?'])
+if(!year)questions.push(['Which year would you like to start?','您希望哪一年入学？','¿En qué año le gustaría empezar?'])
+if(!area)questions.push(['Which UK regions are you considering?','您考虑英国哪些地区？','¿Qué regiones del Reino Unido le interesan?'])
+lines.push(...questions.slice(0,2));el('draft').textContent=lines.map(a=>a[l]).join(' ');if(l)el('translation').textContent=lines.map(a=>a[0]).join(' ')
+}
+el('run').onclick=analyse;q.value=examples['中文'];analyse();q.oninput=()=>{version++;el("mode").textContent="Draft reply";el('fields').replaceChildren();el('draft').textContent='Select Analyse enquiry to refresh.';el('translation').textContent=''}
+
+el('extra').innerHTML='<details><summary>Try an on-device AI draft</summary><p><small>Optional · Requires WebGPU and a one-time model download of several hundred MB from external hosts. Uses Qwen via WebLLM locally, separate from Gemini. Drafts may be inaccurate. Check all details.</small></p><button id="ai">Load model &amp; draft reply</button><small id="status" role="status"></small></details>'
+let engine
+el('ai').onclick=async()=>{
+const b=el('ai'),status=el('status'),msg=q.value.trim()
+if(!msg){status.textContent='Enter an enquiry first.';return}
+analyse();const v=version;b.disabled=true
+try{
+if(!navigator.gpu||!await navigator.gpu.requestAdapter())throw Error()
+if(!engine){
+status.textContent='Preparing model download…'
+const {CreateMLCEngine}=await import('https://esm.run/@mlc-ai/web-llm@0.2.79')
+engine=await CreateMLCEngine('Qwen2.5-0.5B-Instruct-q4f16_1-MLC',{initProgressCallback:r=>status.textContent=r.text})
+}
+status.textContent='Writing on this device…'
+const res=await engine.chat.completions.create({messages:[{role:'system',content:'Draft a short polite reply to a UK school enquiry in the same language as the parent. Ask up to two missing questions about age, entry year or boarding. Never quote fees or guarantee admission. Do not request personal identifiers. Only output the reply.'},{role:'user',content:msg}],max_tokens:180,temperature:0.2})
+let reply=res.choices[0].message.content.trim();if(!reply)throw Error()
+if(version!==v){status.textContent='Message changed. Generate again.';return}
+el('mode').textContent='On-device AI draft · verify before use';el('draft').textContent=reply;el('translation').textContent='';status.textContent='Generated locally. The fields above still use rules.';b.textContent='Draft again'
+}catch{status.textContent='AI unavailable. Check WebGPU support, network and free memory. Instant mode still works.'}finally{b.disabled=false}
+}
+</script></html>
